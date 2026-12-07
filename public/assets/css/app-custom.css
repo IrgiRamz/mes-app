@@ -1,0 +1,17 @@
+:root { --vz-font-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --vz-body-font-family: var(--vz-font-sans-serif); }
+body, h1, h2, h3, h4, h5, h6, .navbar-menu .navbar-nav .nav-link { font-family: var(--vz-font-sans-serif); }
+.logo-text { color: #fff; font-weight: 600; font-size: 1.1rem; }
+.change-value { white-space: pre-wrap; word-break: break-word; }
+
+/* Banner halaman auth: warna polos menggantikan foto bawaan template. */
+.auth-page-wrapper .auth-one-bg { background-image: none; background-color: var(--vz-primary); }
+.auth-page-wrapper .auth-one-bg .bg-overlay { display: none; }
+
+/* DataTables meratakan kanan kolom angka/tanggal; samakan rata kiri. */
+table.dataTable th.dt-type-numeric, table.dataTable td.dt-type-numeric,
+table.dataTable th.dt-type-date, table.dataTable td.dt-type-date { text-align: left !important; }
+table.dataTable th.dt-type-numeric div.dt-column-header, table.dataTable th.dt-type-date div.dt-column-header { flex-direction: row; }
+
+/* SweetAlert2 mengikuti dark mode. */
+[data-bs-theme="dark"] .swal2-popup { background: var(--vz-secondary-bg); color: var(--vz-body-color); }
+[data-bs-theme="dark"] .swal2-title, [data-bs-theme="dark"] .swal2-html-container { color: var(--vz-body-color); }
