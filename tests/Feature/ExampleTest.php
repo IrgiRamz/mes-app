@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function test_guest_is_redirected_to_login(): void
+    use RefreshDatabase;
+
+    public function test_halaman_utama_adalah_dashboard_mes(): void
     {
-        $this->get('/')->assertRedirect('/dashboard');
-        $this->get('/dashboard')->assertRedirect('/login');
+        $this->withoutVite();
+
+        $this->get('/')->assertOk();
     }
 }

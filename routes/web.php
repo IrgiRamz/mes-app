@@ -4,12 +4,14 @@ use App\Enums\RoleName;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Web\ActivityLogController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\MesDashboardController;
 use App\Http\Controllers\Web\RoleController;
 use App\Http\Controllers\Web\UserController;
 use App\Http\Controllers\Web\UserExportController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+// Dashboard MES Live Control (prototipe, terbuka tanpa login). Admin lama tetap di /dashboard.
+Route::get('/', MesDashboardController::class)->name('mes.dashboard');
 
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
