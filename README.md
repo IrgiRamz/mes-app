@@ -1,67 +1,118 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MES Prototype — PT Warna Polimer Nusantara
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Prototipe **Manufacturing Execution System (MES)** untuk demo ke PT Kasakata Kimia. Prototipe ini hanya mendemonstrasikan nilai tambah utama dari blueprint (`.desain/`), bukan sistem penuh:
 
-## About Laravel
+1. **Dashboard live** — 4 mesin extruder (data dari simulator PLC, bukan mesin sungguhan).
+2. **Keputusan Direksi (closed-loop)** — Direksi memilih tindakan + PIN, Supervisor mengonfirmasi, semua tercatat.
+3. **Telusur Lot (traceability)** — dari produk jadi ke bahan baku, dan sebaliknya.
+4. **Catatan Aktivitas (audit trail)** — tidak bisa diubah atau dihapus.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Batas prototipe dan rencana lengkap: [.desain/PLAN.md](.desain/PLAN.md).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Kebutuhan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.4, Composer, Node.js 20+ dan npm
+- MySQL 8 (mis. Laragon), database `db_kasakata`
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi (sekali saja)
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Edit `.env`:
 
-## Contributing
+- `DB_DATABASE=db_kasakata` (sesuaikan `DB_USERNAME` / `DB_PASSWORD`), lalu buat database kosong dengan nama itu di MySQL.
+- Isi tiga kunci Reverb dengan teks acak apa saja, misalnya:
+  `REVERB_APP_ID=123456`, `REVERB_APP_KEY=kuncirahasia1`, `REVERB_APP_SECRET=kuncirahasia2`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Lalu:
 
-## Code of Conduct
+```bash
+php artisan migrate:fresh --seed
+npm run build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Menjalankan demo
 
-## Security Vulnerabilities
+Buka **3 terminal** di folder proyek:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Terminal | Perintah | Fungsi |
+|---|---|---|
+| 1 | `php artisan serve` | Aplikasi web di http://127.0.0.1:8000 |
+| 2 | `php artisan reverb:start` | Server real-time (WebSocket, port 8080) |
+| 3 | `php artisan mes:simulate-plc` | Simulator PLC: kirim suhu/tekanan tiap 2 detik |
 
-## License
+Buka **http://127.0.0.1:8000** (tanpa login). Indikator "● REVERB LIVE STREAMING" di kanan atas menandakan koneksi real-time aktif. Untuk pengembangan tampilan, gunakan `npm run dev` sebagai ganti `npm run build`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Cara memakai aplikasi
 
-## Aset tema (wajib disalin setelah clone)
+### Layar utama
+- **Kartu mesin** (atas): suhu, tekanan, hasil produksi, dan capaian target shift. Suhu merah berarti melewati batas aman 220°C.
+- **Banner merah** di atas menunjukkan masalah yang perlu diputuskan.
+- Di HP, menu bawah: **Dashboard / Keputusan / Telusur Lot**.
 
-File tema Velzon berlisensi dan tidak disertakan di repo. Salin dari paket template milik Anda:
+### Skenario demo (alur utama)
+Saat awal ada dua masalah berbeda:
 
-- `assets/css/{app,bootstrap,custom,icons}.min.css` ke `public/assets/css/`
-- `assets/images/{auth-one-bg.jpg,logo-dark.png,logo-light.png,logo-sm.png,favicon.ico}` ke `public/assets/images/`
+- **Masalah 1 — Warna produk tidak sesuai standar** (lot `FG-20261213-08`, selisih warna 2,4 dari batas 1,5)
+- **Masalah 2 — Mesin terlalu panas** (LINE-02 di atas 220°C)
 
-Hapus baris `@import` Google Fonts di `app.min.css` agar tetap tanpa CDN.
+1. Di panel **Keputusan Direksi**, **Langkah 1**: pilih Masalah 1.
+2. **Langkah 2**: pilih tindakan (yang bertanda DISARANKAN: "Tahan pengiriman produk"). Teks "Yang akan terjadi" menjelaskan efeknya. Catatan boleh diubah.
+3. **Langkah 3**: masukkan **PIN `123456`**, lalu tekan **KIRIM PERINTAH KE SUPERVISOR**. PIN salah akan ditolak.
+4. Muncul notifikasi "Alert WhatsApp terkirim ke Supervisor Shift 1". Kartu masalah berstatus **MENUNGGU KONFIRMASI SUPERVISOR**, dan panel otomatis pindah ke Masalah 2.
+5. Untuk Masalah 2, pilih **Hentikan mesin sementara**, masukkan PIN, kirim.
+6. Di **Layar Supervisor** (kanan), tekan **SAYA TERIMA & AKAN JALANKAN (ACKNOWLEDGE)** untuk tiap instruksi. Kartu masalah menjadi **SELESAI ✓**.
+7. Efeknya: lot -08 terkunci (tidak boleh dikirim); LINE-02 berstatus **DOWN**, suhunya turun, lalu sekitar 8 detik kemudian mesin "dinyalakan kembali" oleh simulator dan otomatis **RUN** saat suhu sudah normal (status mengikuti data PLC, bukan tombol dashboard).
+8. Semua kejadian muncul di **Catatan Aktivitas** (kanan-bawah; tidak bisa diubah atau dihapus).
+
+Tombol **"Keputusan lain"** membuka keenam jenis tindakan: Tahan lot, Lepas lot, Setujui rework, Ubah prioritas, Hentikan lini, Setujui lembur.
+
+### Telusur Lot
+Di panel **Telusur Asal-Usul Lot**, ketik nomor lot lalu **Cari**, atau klik contoh:
+
+- `FG-20261213-08` — lot **produk jadi**: lihat bahan baku apa yang dipakai.
+- `PIG-R122-09` — lot **bahan baku**: lihat produk jadi mana yang memakainya dan mana yang masih boleh dikirim. Tombol **Tahan lot ini** langsung membuka formulir tahan lot.
+
+## Reset demo
+
+Hentikan simulator (Ctrl+C), lalu:
+
+```bash
+php artisan migrate:fresh --seed
+php artisan mes:simulate-plc
+```
+
+Refresh browser. Data kembali ke awal (kedua masalah muncul lagi, PIN `123456`). Perintah ini menghapus seluruh isi database `db_kasakata`.
+
+## Opsi simulator
+
+```bash
+php artisan mes:simulate-plc --interval=2 --restart-after=8 --speed=15
+```
+
+- `--interval` detik antar siaran data
+- `--restart-after` detik dari mesin DOWN sampai "dinyalakan kembali"
+- `--speed` percepatan penambahan hasil produksi agar progress bar terlihat bergerak
+- `--once` satu siaran lalu berhenti
+
+Jika Reverb tidak jalan, aplikasi tetap berfungsi tetapi data tidak bergerak live dan setiap perintah terasa sekitar 2 detik lebih lambat.
+
+## Tes
+
+```bash
+php artisan test --compact
+vendor/bin/pint --dirty --format agent
+```
+
+## Bagian bawaan (starter)
+
+Proyek ini dibangun di atas starter Laravel yang masih menyimpan panel admin lama (login, peran/izin, activity log, API v1, export) di bawah rute `/login` dan `/dashboard`. Halaman MES tidak memerlukan login karena hanya untuk demo.
+
+## Catatan batas prototipe
+
+Belum ada: login untuk MES, CRUD data master, PWA/tablet offline, koneksi PLC sungguhan (OPC UA), integrasi ERP, WhatsApp (GoWA) sungguhan, impor CSV, laporan OEE, dan modul PPIC. Alert WhatsApp hanya simulasi tampilan.
