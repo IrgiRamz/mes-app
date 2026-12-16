@@ -7,8 +7,6 @@ Prototipe **Manufacturing Execution System (MES)** untuk demo ke PT Kasakata Kim
 3. **Telusur Lot (traceability)** — dari produk jadi ke bahan baku, dan sebaliknya.
 4. **Catatan Aktivitas (audit trail)** — tidak bisa diubah atau dihapus.
 
-Batas prototipe dan rencana lengkap: [.desain/PLAN.md](.desain/PLAN.md).
-
 ## Kebutuhan
 
 - PHP 8.4, Composer, Node.js 20+ dan npm
